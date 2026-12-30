@@ -1,0 +1,948 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #47161c;
+  --color-cream: #fcf2e1;
+  --color-blush: #ecdad6;
+  --color-sand: #d1beb0;
+  --color-caramel: #c98a3c;
+  --color-chocolate: #2b0d10;
+  --color-periwinkle: #b5c8e6;
+}
+
+@theme inline {
+  --font-display: var(--font-gloock), Georgia, serif;
+  --font-script: var(--font-yellowtail), cursive;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-wordmark: var(--font-marcellus), Georgia, serif;
+}
+
+/* Cookie beside the words. Everything else is the phone layout: cookie above. */
+@custom-variant wide (@media (min-aspect-ratio: 1/1) and (min-width: 560px));
+
+body {
+  background: var(--color-cream);
+  color: var(--color-burgundy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-periwinkle);
+  outline-offset: 4px;
+}
+
+/* ---------- the pinned stage ---------- */
+
+#story {
+  position: relative;
+  height: calc(522svh + 100lvh); /* length of the film */
+  background: var(--color-burgundy);
+}
+#menu {
+  position: absolute;
+  top: calc(522svh * 0.55);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--color-cream);
+}
+html[data-world="burgundy"] .stage {
+  background: var(--color-burgundy);
+}
+.film-layer {
+  position: absolute;
+  inset: 0;
+}
+.frame {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+/* ---------- header ---------- */
+
+.header {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.6svh 1.25rem 0 1.25rem;
+  transition: opacity 0.2s, color 0.35s;
+}
+html[data-covered] .header,
+html[data-edge] .header:not(:focus-within) {
+  opacity: 0; /* nothing to read while the cookie fills the lens */
+}
+html[data-tone="dark"] .header {
+  color: var(--color-cream);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-wordmark);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+}
+/* The traced logo as a mask, so it takes the colour of the section */
+.brand-girl {
+  width: 3.3rem;
+  aspect-ratio: 742 / 614;
+  background: currentColor;
+  mask: url("/brand/logo-cream.svg") center / contain no-repeat;
+}
+.nav-toggle {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-content: center;
+  gap: 0.42rem;
+  margin-right: -0.6rem;
+}
+.nav-toggle span {
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: rotate 0.25s, translate 0.25s;
+}
+.nav-toggle[aria-expanded="true"] span:first-child {
+  rotate: 45deg;
+  translate: 0 0.27rem;
+}
+.nav-toggle[aria-expanded="true"] span:last-child {
+  rotate: -45deg;
+  translate: 0 -0.27rem;
+}
+.nav {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 13rem;
+  border-radius: 1.25rem;
+  background: var(--color-burgundy);
+  padding: 1rem;
+  color: var(--color-cream);
+  box-shadow: 0 1rem 2.5rem rgb(43 13 16 / 0.35);
+}
+html[data-tone="dark"] .nav {
+  background: var(--color-cream);
+  color: var(--color-burgundy);
+}
+.nav:not([data-open]) {
+  display: none;
+}
+.nav a {
+  padding: 0.6rem 0.75rem;
+  font-weight: 500;
+}
+.nav .directions {
+  margin-top: 0.4rem;
+  border-radius: 99rem;
+  background: var(--color-cream);
+  text-align: center;
+  color: var(--color-burgundy);
+}
+html[data-tone="dark"] .nav .directions {
+  background: var(--color-burgundy);
+  color: var(--color-cream);
+}
+.nav a:not(.directions):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* A thin line of caramel that fills as the page is scrolled */
+.progress {
+  position: fixed;
+  z-index: 19;
+  inset: 0 0 0 auto;
+  width: 3px;
+  transform: scaleY(0);
+  transform-origin: top;
+  border-radius: 0 0 3px 3px;
+  background: var(--color-caramel);
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+}
+/* Same size as heroPixels() in film/shot.ts */
+.trio {
+  --cookie: min(41vw, 27svh);
+  position: absolute;
+  top: 28.5svh;
+  left: 50%;
+  width: calc(var(--cookie) * 2.17);
+  height: auto;
+  translate: -50% -50%;
+}
+.still {
+  max-width: none;
+}
+html[data-film="live"] .still {
+  visibility: hidden;
+}
+
+.headline {
+  position: absolute;
+  top: 45svh;
+  inset-inline: 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: min(18.6vw, 10svh);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+}
+.hero-foot {
+  position: absolute;
+  bottom: 5svh;
+  inset-inline: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4svh;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.hero-foot > div {
+  display: grid;
+  gap: 0.6svh;
+  max-width: 21rem;
+}
+.button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  border-radius: 99rem;
+  background: var(--color-burgundy);
+  padding-inline: 2rem;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--color-cream);
+  transition: background-color 0.25s, color 0.25s;
+}
+.button:hover {
+  background: var(--color-chocolate);
+}
+
+.ladies {
+  position: absolute;
+  inset: 0;
+  color: var(--color-cream);
+  touch-action: pan-y; /* sideways is for the tray */
+  visibility: hidden; /* until the cookie has landed */
+}
+/* The tray falls into shadow where the words are */
+.ladies::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20lvh;
+  background: linear-gradient(var(--color-burgundy) 5%, rgb(71 22 28 / 0.75) 8.5%, transparent 15%), linear-gradient(transparent 30%, rgb(71 22 28 / 0.3) 34%, rgb(71 22 28 / 0.88) 38%, var(--color-burgundy) 42%);
+}
+.ladies-still {
+  display: none;
+}
+.ladies-text {
+  position: absolute;
+  inset: 45svh 1.5rem 2svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ladies .script {
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-sand);
+}
+.ladies h2 {
+  font-family: var(--font-display);
+  font-size: min(7.7vw, 2.4rem);
+  line-height: 1.1;
+}
+.ladies .intro,
+.ladies .joke {
+  font-size: 0.9375rem;
+}
+.ladies .joke {
+  font-weight: 500;
+}
+.item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding-block: 0.7svh;
+  text-align: left;
+  cursor: pointer;
+}
+.ladies li + li {
+  border-top: 1px solid rgb(209 190 176 / 0.2);
+}
+.item-name {
+  font-family: var(--font-display);
+  font-size: min(1.5rem, 6.16vw);
+  line-height: 1.15;
+  transition: color 0.35s;
+}
+.item-price {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2), color 0.35s;
+}
+.item-about {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: #ead9cd;
+}
+.item[aria-current] .item-name,
+.item[aria-current] .item-price {
+  color: var(--color-periwinkle);
+}
+.item[aria-current] .item-price {
+  translate: -0.6rem 0;
+}
+
+/* Short phones: only the active cookie is described, so the list still fits. */
+@media (max-height: 760px) {
+  .item-about {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s;
+  }
+  .item-about > span {
+    overflow: hidden;
+  }
+  .item[aria-current] .item-about {
+    grid-template-rows: 1fr;
+  }
+}
+
+@variant wide {
+  #story {
+    height: calc(696svh + 100lvh);
+  }
+  #menu {
+    top: calc(696svh * 0.55);
+  }
+  .header {
+    padding: 1.4rem 5vw 0;
+  }
+  .brand {
+    gap: 0.8rem;
+    font-size: 1.5rem;
+  }
+  .brand-girl {
+    width: 4.2rem;
+  }
+  .trio {
+    --cookie: min(30vw, 46svh);
+    top: 37svh;
+  }
+  .headline {
+    top: 63svh;
+    font-size: min(8.3vw, 18svh);
+    white-space: nowrap;
+  }
+  .hero-foot {
+    inset-inline: 5vw;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-align: left;
+    font-size: min(1.0625rem, 4svh);
+  }
+  .hero-foot > div {
+    max-width: 25rem;
+  }
+  .ladies::before {
+    background: linear-gradient(var(--color-burgundy) 4%, rgb(71 22 28 / 0.75) 8.4%, transparent 14%), linear-gradient(90deg, transparent 32%, rgb(71 22 28 / 0.18) 38%, rgb(71 22 28 / 0.6) 46%, rgb(71 22 28 / 0.92) 53%, var(--color-burgundy) 62%);
+  }
+  .ladies-text {
+    inset: 10svh 6vw 4svh 54vw;
+    justify-content: center;
+    gap: 3svh;
+  }
+  .ladies .script {
+    font-size: min(2.6rem, 6svh);
+  }
+  .ladies h2 {
+    font-size: min(3.7vw, 9svh);
+    white-space: nowrap;
+  }
+  .ladies .intro {
+    margin-top: 1svh;
+  }
+  .item {
+    padding-block: min(0.85rem, 1.6svh);
+  }
+  .item-price {
+    font-size: 1.125rem;
+  }
+}
+/* ---------- edges between sections ---------- */
+
+.drip {
+  position: relative;
+  z-index: 3;
+  height: 11.8rem;
+  margin-top: -1px;
+  pointer-events: none;
+}
+.drip svg {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-origin: top;
+}
+.drip-pool {
+  height: 15.4rem;
+  margin-top: -3.4rem;
+}
+
+/* ---------- the bite ---------- */
+
+.bite {
+  position: relative;
+  height: 210svh;
+  background: var(--color-cream);
+}
+/* The tray sinks into the burgundy before the chocolate starts to run */
+.bite-fade {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset: auto 40vw 100% 0;
+  height: 34svh;
+  mask-image: linear-gradient(90deg, #000 72%, transparent 92%);
+  background: linear-gradient(transparent, var(--color-burgundy) 92%);
+  pointer-events: none;
+}
+.bite-fade-low {
+  right: 0;
+  height: 10svh;
+  mask-image: none;
+}
+.bite-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.bite-text {
+  position: absolute;
+  top: 13svh;
+  inset-inline: 1.5rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: min(19vw, 11svh);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.bite-text span {
+  display: block;
+}
+.bite-hand {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 62svh;
+  max-height: 122vw;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1.2rem 1.8rem rgb(90 42 20 / 0.28));
+}
+
+/* ---------- sections with a 3D scene ---------- */
+
+.scene,
+.scene > div {
+  position: absolute;
+  inset: 0;
+}
+.scene canvas {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.scene[data-live] canvas {
+  opacity: 1;
+}
+.scene-still {
+  display: grid;
+  place-items: center;
+}
+.scene-still img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.brownies .scene-still img {
+  mask-image: linear-gradient(90deg, #000 78%, transparent 98%);
+}
+.pin {
+  position: sticky;
+  top: 0;
+}
+.runway {
+  height: 230svh;
+}
+.brownies {
+  display: flow-root; /* keeps the chocolate's overlap from pulling the background up */
+  position: relative;
+  background: var(--color-cream);
+}
+.brownies .pin {
+  padding-bottom: 4rem;
+}
+.brownies .scene,
+.labels {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+.brownies-head {
+  position: relative;
+  height: 100svh;
+  padding: 11svh 1.5rem 0;
+}
+.brownies .script {
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #9a5f22;
+}
+.brownies h2,
+.visit h2 {
+  font-family: var(--font-display);
+  font-size: min(11vw, 3.2rem);
+  line-height: 1.04;
+}
+.brownies h2 span {
+  display: inline-block;
+}
+.brownies .intro {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.brownies-list {
+  position: relative;
+  padding-inline: 1.5rem;
+}
+.joke {
+  font-weight: 500;
+}
+.menu-list .item {
+  cursor: default;
+  padding-block: 0.85rem;
+}
+.menu-list li + li {
+  border-top: 1px solid rgb(71 22 28 / 0.16);
+}
+.menu-list .item-about {
+  display: block;
+  color: #7b4d49;
+}
+.menu-list + .joke {
+  margin-top: 1.2rem;
+}
+
+.labels {
+  overflow: clip; /* tucked-away labels must not widen the page */
+  pointer-events: none;
+}
+.labels li {
+  --shown: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+}
+.labels i {
+  position: absolute;
+  inset: 0 0.4rem auto 0;
+  height: 1.5px;
+  transform: scaleX(var(--shown));
+  transform-origin: left;
+  background: currentColor;
+}
+.labels i::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.labels span {
+  position: absolute;
+  left: 100%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: var(--shown);
+}
+
+/* ---------- visit ---------- */
+
+.visit {
+  position: relative;
+  background: var(--color-burgundy);
+  color: var(--color-cream);
+}
+.visit .pin {
+  position: sticky;
+  height: 100svh;
+  overflow: clip;
+}
+.visit .scene {
+  mask-image: linear-gradient(transparent 8svh, #000 14svh);
+}
+.visit-girl {
+  position: absolute;
+  top: 30svh;
+  left: 3vw;
+  width: auto;
+  height: min(17svh, 30vw);
+}
+.caught {
+  position: absolute;
+  top: 10svh;
+  inset-inline: 1.5rem;
+  opacity: 0;
+}
+.caught h2 {
+  font-size: min(8vw, 2.2rem);
+}
+.caught h2 + p {
+  margin-top: 0.7rem;
+}
+.caught p {
+  font-size: 0.9375rem;
+}
+.visit-text {
+  position: absolute;
+  inset: 55svh 1.5rem 3svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.visit dt {
+  font-size: 0.8125rem;
+  color: var(--color-sand);
+}
+.visit dd {
+  margin-bottom: 1svh;
+  line-height: 1.4;
+}
+.visit dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.visit-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.visit .button {
+  background: var(--color-cream);
+  color: var(--color-burgundy);
+}
+.visit .button:hover {
+  background: var(--color-sand);
+}
+
+.footer {
+  position: relative;
+  background: var(--color-chocolate);
+  padding-bottom: 2.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-cream);
+}
+
+@variant wide {
+  .bite {
+    height: 220svh;
+  }
+  .bite-fade {
+    display: block;
+  }
+  .bite-text {
+    top: 36svh;
+    right: auto;
+    left: 7vw;
+    text-align: left;
+    font-size: min(10vw, 21svh);
+  }
+  .bite-hand {
+    left: 73vw;
+    height: 88svh;
+    max-height: 62vw;
+  }
+  .runway {
+    height: 300svh;
+  }
+  .brownies .pin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2.4svh;
+    height: 100svh;
+    padding: 9svh 0 2svh 6vw;
+  }
+  .brownies-head {
+    width: 40vw;
+    height: auto;
+    padding: 0;
+  }
+  .brownies-list {
+    width: 36vw;
+    padding: 0;
+  }
+  .brownies .script {
+    font-size: min(2.6rem, 6svh);
+  }
+  .brownies h2 {
+    font-size: min(4.1vw, 8.6svh);
+  }
+  .menu-list .item {
+    padding-block: min(0.7rem, 1.2svh);
+  }
+  .labels span {
+    font-size: 1rem;
+  }
+  .visit .scene {
+    mask-image: none;
+  }
+  .visit-girl {
+    top: auto;
+    bottom: 13svh;
+    left: 4vw;
+    height: min(31svh, 17vw);
+  }
+  .caught {
+    top: 15svh;
+    left: 22vw;
+    right: auto;
+    width: 33vw;
+    text-align: center;
+  }
+  .caught h2 {
+    font-size: min(3.7vw, 8svh);
+  }
+  .visit-text {
+    inset: 10svh 5vw 4svh 66vw;
+    justify-content: center;
+    gap: 3.4svh;
+  }
+  .visit-text h2 {
+    font-size: min(4.6vw, 10svh);
+  }
+  .visit dd {
+    margin-bottom: 2svh;
+    font-size: 1.0625rem;
+  }
+  .visit-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* A phone held sideways */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .ladies-text {
+    gap: 1.5svh;
+  }
+  .ladies .intro,
+  .ladies .joke {
+    font-size: 0.8125rem;
+  }
+  .item-name {
+    font-size: 1.15rem;
+  }
+  .item-price {
+    font-size: 0.9375rem;
+  }
+  .brownies .pin {
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+  .brownies .script,
+  .brownies .intro,
+  .brownies .joke,
+  .caught p:not(.joke) {
+    display: none;
+  }
+  .brownies h2,
+  .caught h2 {
+    font-size: 1.5rem;
+  }
+  .brownies h2 {
+    white-space: nowrap;
+  }
+  .menu-list .item {
+    padding-block: 0.15rem;
+  }
+  .menu-list .item-about {
+    white-space: nowrap;
+    font-size: 0.75rem;
+  }
+  .labels span {
+    font-size: 0.75rem;
+  }
+  .caught {
+    top: 22svh;
+  }
+  .visit-text {
+    inset-block: 21svh 3svh;
+    gap: 1.4svh;
+  }
+  .visit dd {
+    margin-bottom: 0.6svh;
+    font-size: 0.875rem;
+  }
+  .visit-text h2 {
+    font-size: 1.6rem;
+  }
+  .visit-foot {
+    flex-direction: row;
+    align-items: center;
+  }
+  .visit .button {
+    min-height: 2.75rem;
+    padding-inline: 1.2rem;
+  }
+}
+
+/* ---------- without the film: a still cookie and a normal page ---------- */
+
+@custom-variant still {
+  html[data-film="failed"] & {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+}
+#story {
+  @apply still:h-auto;
+}
+#menu {
+  @apply still:top-[100svh];
+}
+.stage {
+  @apply still:static still:h-auto;
+}
+.film-layer {
+  @apply still:hidden;
+}
+.frame {
+  @apply still:static still:h-auto;
+}
+.hero {
+  @apply still:relative still:h-svh;
+}
+.ladies {
+  @apply still:visible still:relative still:min-h-svh still:overflow-hidden still:bg-burgundy;
+}
+.ladies-text {
+  @apply still:relative still:inset-auto still:mx-6 still:gap-5 still:pt-[37svh] still:pb-10 wide:still:mr-[6vw] wide:still:ml-[53vw] wide:still:min-h-svh wide:still:py-16;
+}
+.ladies::before {
+  @apply still:hidden;
+}
+.header {
+  @apply still:absolute;
+}
+.progress {
+  @apply still:hidden;
+}
+.ladies-still {
+  @apply still:absolute still:top-[4svh] still:left-1/2 still:block still:h-auto still:w-[min(96vw,60svh)] still:-translate-x-1/2 wide:still:top-1/2 wide:still:left-[27vw] wide:still:w-[min(50vw,100svh)] wide:still:-translate-y-1/2;
+}
+.item-about {
+  @apply still:block;
+}
+
+.runway {
+  @apply still:hidden;
+}
+.pin,
+.bite-pin {
+  @apply still:relative;
+}
+.bite {
+  @apply still:h-auto;
+}
+.header {
+  @apply still:opacity-100;
+}
+.labels {
+  @apply still:hidden;
+}
+.caught {
+  @apply still:opacity-100;
+}
+.brownies .scene-still {
+  @apply still:pt-[34svh] wide:still:pt-[8svh] wide:still:pl-[46vw] still:px-6;
+}
+.visit .scene-still {
+  @apply still:pt-[16svh] still:pb-[47svh] still:pl-[34vw] still:pr-4 wide:still:py-[18svh] wide:still:pl-[18vw] wide:still:pr-[42vw];
+}
+
+/* ---------- wide header: links in a row ---------- */
+@media (min-width: 860px) {
+  .nav-toggle {
+    display: none;
+  }
+  .nav,
+  .nav:not([data-open]),
+  html[data-tone="dark"] .nav {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    background: none;
+    padding: 0;
+    color: inherit;
+    box-shadow: none;
+  }
+  .nav a {
+    padding: 0.5rem 0;
+  }
+  .nav .directions,
+  html[data-tone="dark"] .nav .directions {
+    margin: 0;
+    background: currentColor;
+    padding: 0.65rem 1.4rem;
+  }
+  .nav .directions span {
+    color: var(--color-cream);
+  }
+  html[data-tone="dark"] .nav .directions span {
+    color: var(--color-burgundy);
+  }
+  .nav .directions,
+  html[data-tone="dark"] .nav .directions {
+    color: inherit;
+  }
+}
